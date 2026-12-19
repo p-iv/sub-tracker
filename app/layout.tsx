@@ -20,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {
           <>
             <MainHeader />
-            children
+            {children}
           </>
         }
       </body>
