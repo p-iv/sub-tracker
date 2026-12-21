@@ -1,50 +1,54 @@
+import { SubscriptionRow, SubscriptionStatus } from "@/_types/subscriptions";
+import { formatDate, formatDaysUntilPayment } from "@/_utils/dateFormat";
 import { ReactNode } from "react";
-
-export type SubscriptionStatus = "active" | "paused" | "archived";
-
-export interface SubscriptionRow {
-  id: string;
-  name: string;
-  icon: ReactNode;
-  category: string;
-  cycleLabel: string;
-  cycleSublabel?: string;
-  nextPaymentLabel: string;
-  nextPaymentDate?: string;
-  amountLabel: string;
-  amountSublabel?: string;
-  status: SubscriptionStatus;
-}
+import PauseButton from "./PauseButton";
 
 const STATUS_STYLES: Record<
   SubscriptionStatus,
   { label: string; className: string }
 > = {
   active: {
-    label: "Aktywna",
+    label: "Active",
     className: "bg-teal-500/15 text-teal-400 border border-teal-500/20",
   },
   paused: {
-    label: "Wstrzymana",
+    label: "Paused",
     className: "bg-slate-700/40 text-slate-300 border border-slate-600/40",
   },
   archived: {
-    label: "Archiwalna",
+    label: "Archived",
+    className: "bg-rose-500/10 text-rose-400 border border-rose-500/20",
+  },
+  cancelled: {
+    label: "Cancelled",
     className: "bg-rose-500/10 text-rose-400 border border-rose-500/20",
   },
 };
 
-export function SubscriptionItem({ item }: { item: SubscriptionRow }) {
+interface SubscriptionItemProps {
+  item: SubscriptionRow;
+  children?: ReactNode;
+}
+
+export default function SubscriptionItem({
+  item,
+  children,
+}: SubscriptionItemProps) {
   const statusStyle = STATUS_STYLES[item.status];
   const isPaused = item.status === "paused";
+  const isArchived = item.status === "archived";
+  const status = item.status as SubscriptionStatus;
+
+  const formatedAmount = (item.amount_minor / 100).toFixed(2);
+  const nextPayment = formatDaysUntilPayment(item.next_billing_date);
+  const formatedDate = formatDate(item.next_billing_date);
 
   return (
     <tr className="border-b border-slate-800/80 transition-colors hover:bg-slate-800/30 last:border-b-0">
-      {/* Nazwa + ikona */}
       <td className="px-5 py-4">
         <div className="flex items-center gap-3">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-800/70 text-slate-200">
-            {item.icon}
+            icon
           </div>
           <span className="text-sm font-medium text-white whitespace-nowrap">
             {item.name}
@@ -52,45 +56,29 @@ export function SubscriptionItem({ item }: { item: SubscriptionRow }) {
         </div>
       </td>
 
-      {/* Kategoria */}
       <td className="px-4 py-4 text-sm text-slate-300 whitespace-nowrap">
         {item.category}
       </td>
 
-      {/* Cykl */}
+      <td className="px-4 py-4 text-sm text-slate-300 whitespace-nowrap">
+        {item.billing_cycle.toString()}
+      </td>
+
       <td className="px-4 py-4">
         <div className="text-sm text-slate-200 whitespace-nowrap">
-          {item.cycleLabel}
+          {isArchived || isPaused ? "-" : nextPayment}
         </div>
-        {item.cycleSublabel && (
+        {item.next_billing_date && (
           <div className="text-xs text-slate-400 whitespace-nowrap">
-            {item.cycleSublabel}
+            {isArchived || isPaused ? " " : formatedDate}
           </div>
         )}
       </td>
 
-      {/* Kolejna płatność */}
-      <td className="px-4 py-4">
-        <div className="text-sm text-slate-200 whitespace-nowrap">
-          {item.nextPaymentLabel}
-        </div>
-        {item.nextPaymentDate && (
-          <div className="text-xs text-slate-400 whitespace-nowrap">
-            {item.nextPaymentDate}
-          </div>
-        )}
-      </td>
-
-      {/* Kwota */}
       <td className="px-4 py-4">
         <div className="text-sm font-semibold text-white whitespace-nowrap">
-          {item.amountLabel}
+          {formatedAmount} {item.currency}
         </div>
-        {item.amountSublabel && (
-          <div className="text-xs text-slate-400 whitespace-nowrap">
-            {item.amountSublabel}
-          </div>
-        )}
       </td>
 
       <td className="px-4 py-4">
@@ -107,17 +95,11 @@ export function SubscriptionItem({ item }: { item: SubscriptionRow }) {
             type="button"
             className="rounded-lg border border-slate-700/80 bg-slate-800/50 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700/70"
           >
-            Edytuj
+            Edit
           </button>
+          <PauseButton isPaused={isPaused} status={status} id={item.id} />
           <button
             type="button"
-            className="rounded-lg border border-slate-700/80 bg-slate-800/50 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700/70"
-          >
-            {isPaused ? "Wznów" : "Pauza"}
-          </button>
-          <button
-            type="button"
-            aria-label="Więcej opcji"
             className="rounded-lg px-2 py-1.5 text-sm text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
           >
             •••
