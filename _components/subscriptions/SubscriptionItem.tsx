@@ -2,6 +2,7 @@ import { SubscriptionRow, SubscriptionStatus } from "@/_types/subscriptions";
 import { formatDate, formatDaysUntilPayment } from "@/_utils/dateFormat";
 import { ReactNode } from "react";
 import PauseButton from "./PauseButton";
+import ActionsMenu from "./ActionsMenu";
 
 const STATUS_STYLES: Record<
   SubscriptionStatus,
@@ -37,6 +38,7 @@ export default function SubscriptionItem({
   const statusStyle = STATUS_STYLES[item.status];
   const isPaused = item.status === "paused";
   const isArchived = item.status === "archived";
+  const isCancelled = item.status === "cancelled";
   const status = item.status as SubscriptionStatus;
 
   const formatedAmount = (item.amount_minor / 100).toFixed(2);
@@ -66,11 +68,11 @@ export default function SubscriptionItem({
 
       <td className="px-4 py-4">
         <div className="text-sm text-slate-200 whitespace-nowrap">
-          {isArchived || isPaused ? "-" : nextPayment}
+          {isArchived || isPaused || isCancelled ? "-" : nextPayment}
         </div>
         {item.next_billing_date && (
           <div className="text-xs text-slate-400 whitespace-nowrap">
-            {isArchived || isPaused ? " " : formatedDate}
+            {isArchived || isPaused || isCancelled ? " " : formatedDate}
           </div>
         )}
       </td>
@@ -98,12 +100,7 @@ export default function SubscriptionItem({
             Edit
           </button>
           <PauseButton isPaused={isPaused} status={status} id={item.id} />
-          <button
-            type="button"
-            className="rounded-lg px-2 py-1.5 text-sm text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
-          >
-            •••
-          </button>
+          <ActionsMenu status={status} id={item.id} />
         </div>
       </td>
     </tr>

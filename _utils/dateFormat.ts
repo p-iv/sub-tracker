@@ -58,7 +58,7 @@ export function formatDaysUntilPayment(
 
 export function formatDate(date: string | Date): string {
   const d = date instanceof Date ? date : new Date(date);
-  return d.toLocaleDateString(undefined, {
+  return d.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
   });

@@ -1,10 +1,38 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { toggleSubscriptionPause } from "@/_lib/subscriptions";
+import {
+  toggleSubscriptionPause,
+  toggleSubscriptionCancellation,
+  toggleSubscriptionArchivization,
+} from "@/_lib/subscriptions";
 
 export async function toggleSubscriptionPauseAction(subscriptionId: string) {
   const result = await toggleSubscriptionPause(subscriptionId);
+
+  if (result.ok) {
+    revalidatePath("/");
+  }
+
+  return result;
+}
+
+export async function toggleSubscriptionCancellationAction(
+  subscriptionId: string,
+) {
+  const result = await toggleSubscriptionCancellation(subscriptionId);
+
+  if (result.ok) {
+    revalidatePath("/");
+  }
+
+  return result;
+}
+
+export async function toggleSubscriptionArchivizationAction(
+  subscriptionId: string,
+) {
+  const result = await toggleSubscriptionArchivization(subscriptionId);
 
   if (result.ok) {
     revalidatePath("/");

@@ -17,3 +17,23 @@ export async function toggleSubscriptionPause(
   stmt.run(subscriptionId);
   return { ok: true };
 }
+
+export async function toggleSubscriptionCancellation(
+  subscriptionId: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const stmt = db.prepare(
+    "UPDATE subscriptions SET status = CASE WHEN status = 'cancelled' THEN 'active' ELSE 'cancelled' END WHERE id = ?",
+  );
+  stmt.run(subscriptionId);
+  return { ok: true };
+}
+
+export async function toggleSubscriptionArchivization(
+  subscriptionId: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const stmt = db.prepare(
+    "UPDATE subscriptions SET status = CASE WHEN status = 'archived' THEN 'active' ELSE 'archived' END WHERE id = ?",
+  );
+  stmt.run(subscriptionId);
+  return { ok: true };
+}
