@@ -2,9 +2,11 @@ import { getAllSubscriptions } from "@/_lib/subscriptions";
 import SubscriptionItem from "./SubscriptionItem";
 import { SubscriptionRow } from "@/_types/subscriptions";
 
-export async function SubscriptionsList() {
-  const subscriptions: SubscriptionRow[] = await getAllSubscriptions();
-  console.log("subscriptions: ", subscriptions);
+interface SubscriptionsListProps {
+  subscriptions: SubscriptionRow[];
+}
+
+export async function SubscriptionsList({ subscriptions }: SubscriptionsListProps) {
 
   return (
     <section className="w-full h-full min-w-0 overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900">

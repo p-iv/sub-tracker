@@ -37,3 +37,11 @@ export async function toggleSubscriptionArchivization(
   stmt.run(subscriptionId);
   return { ok: true };
 }
+
+export async function deleteSubscription(
+  subscriptionId: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const stmt = db.prepare("DELETE FROM subscriptions WHERE id = ?");
+  stmt.run(subscriptionId);
+  return { ok: true };
+}

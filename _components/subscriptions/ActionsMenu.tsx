@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import {
   toggleSubscriptionArchivizationAction,
   toggleSubscriptionCancellationAction,
+  deleteSubscriptionAction,
 } from "@/_lib/actions";
 import type { SubscriptionStatus } from "@/_types/subscriptions";
 import ActionButton from "./ActionButton";
@@ -106,9 +107,9 @@ export default function RowActionsMenu({ id, status }: RowActionsMenuProps) {
           <ActionButton
             styles="flex w-full items-center rounded-lg px-3 py-1.5 text-left text-xs font-medium text-rose-400 transition-colors hover:bg-rose-500/10 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
             isDisabled={isPending}
-            action={() => runAction(() => Promise.resolve({ ok: true }), true)}
+            action={() => runAction(deleteSubscriptionAction)}
           >
-            delete
+            {isPending ? "Deleting..." : "Delete"}
           </ActionButton>
         </div>
       )}

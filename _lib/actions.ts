@@ -5,6 +5,7 @@ import {
   toggleSubscriptionPause,
   toggleSubscriptionCancellation,
   toggleSubscriptionArchivization,
+  deleteSubscription,
 } from "@/_lib/subscriptions";
 
 export async function toggleSubscriptionPauseAction(subscriptionId: string) {
@@ -38,5 +39,14 @@ export async function toggleSubscriptionArchivizationAction(
     revalidatePath("/");
   }
 
+  return result;
+}
+
+export async function deleteSubscriptionAction(subscriptionId: string) {
+  const result = await deleteSubscription(subscriptionId);
+
+  if (result.ok) {
+    revalidatePath("/");
+  }
   return result;
 }

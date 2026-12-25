@@ -63,3 +63,23 @@ export function formatDate(date: string | Date): string {
     day: "numeric",
   });
 }
+
+export function getDiffDaysFromUtcToday(
+  dateString: string | null | undefined,
+  startOfTodayUtcMs: number,
+): number | null {
+  if (!dateString) return null;
+
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateString.trim());
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  const day = Number(match[3]);
+
+  const targetUtcMs = Date.UTC(year, month, day);
+  if (!Number.isFinite(targetUtcMs)) return null;
+
+  const msPerDay = 86_400_000;
+  return Math.round((targetUtcMs - startOfTodayUtcMs) / msPerDay);
+}
