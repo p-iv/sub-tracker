@@ -1,10 +1,13 @@
 import { SubscriptionRow } from "@/_types/subscriptions";
 import StatCard from "./StatCard";
+import AnimatedStatValue from "./AnimatedStatValue";
 import { computeSubscriptionStats } from "@/_lib/stats";
 
 interface SubscriptionStatsProps {
   subscriptions: SubscriptionRow[];
 }
+
+const formatPln = (minor: number) => `${(minor / 100).toFixed(2)} PLN`;
 
 export default function SubscriptionStats({
   subscriptions,
@@ -16,31 +19,48 @@ export default function SubscriptionStats({
     totalTracked > 0 ? Math.round((stats.activeCount / totalTracked) * 100) : 0;
 
   return (
-    <section className="w-full grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+    <section className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard
         title="Cost / month"
-        value={`${(stats.monthlyCostMinor / 100).toFixed(2)} PLN`}
+        value={
+          <AnimatedStatValue
+            value={stats.monthlyCostMinor}
+            mode="currency"
+            currency="PLN"
+          />
+        }
         subtitle="Normalized (year / 12)"
-      >
-        <div className="flex items-center gap-2 text-xs"></div>
-      </StatCard>
+      />
 
       <StatCard
         title="Cost / year"
-        value={`${(stats.yearlyCostMinor / 100).toFixed(2)} PLN`}
+        value={
+          <AnimatedStatValue
+            value={stats.yearlyCostMinor}
+            mode="currency"
+            currency="PLN"
+          />
+        }
         subtitle="Annual commitment total"
-      ></StatCard>
+      />
 
       <StatCard
         title="Closest 14 days"
-        value={`${(stats.upcoming14DaysMinor / 100).toFixed(2)} PLN`}
+        value={
+          <AnimatedStatValue
+            value={stats.upcoming14DaysMinor}
+            mode="currency"
+            currency="PLN"
+          />
+        }
         subtitle={`${stats.upcoming14DaysCount} payments coming up`}
-      ></StatCard>
+      />
 
       <StatCard
         title="Active subscriptions"
-        value={`${stats.activeCount} active`}
-        subtitle={`${stats.pausedCount} paused • ${stats.cancelledCount} cancelled`}
+        value={
+          <AnimatedStatValue value={stats.activeCount} mode="activeCount" />
+        }
       >
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
           <div
