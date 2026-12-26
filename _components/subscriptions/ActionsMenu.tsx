@@ -1,48 +1,60 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import {
   toggleSubscriptionArchivizationAction,
   toggleSubscriptionCancellationAction,
   deleteSubscriptionAction,
 } from "@/_lib/actions";
 import type { SubscriptionStatus } from "@/_types/subscriptions";
-import ActionButton from "./ActionButton";
+import { useAnchoredMenuPosition } from "@/_hooks/useAnchoredMenuPosition";
+import RowActionsMenuItems from "./ActionsMenuItems";
 
 interface RowActionsMenuProps {
   id: string;
   status: SubscriptionStatus;
 }
 
+const MENU_WIDTH = 144;
+
 export default function RowActionsMenu({ id, status }: RowActionsMenuProps) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
   const containerRef = useRef<HTMLDivElement>(null);
-  const isCancelled = status === "cancelled";
-  const isArchived = status === "archived";
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const { coords, resetCoords } = useAnchoredMenuPosition(
+    open,
+    buttonRef,
+    menuRef,
+  );
 
   useEffect(() => {
     if (!open) return;
 
-    const handleOutsideClick = (event: MouseEvent) => {
+    const onMouseDown = (e: MouseEvent) => {
+      const target = e.target as Node;
       if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
+        !containerRef.current?.contains(target) &&
+        !menuRef.current?.contains(target)
       ) {
         setOpen(false);
       }
     };
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
     };
 
-    document.addEventListener("mousedown", handleOutsideClick);
-    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", onMouseDown);
+    document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", onMouseDown);
+      document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
 
@@ -73,46 +85,51 @@ export default function RowActionsMenu({ id, status }: RowActionsMenuProps) {
   return (
     <div ref={containerRef} className="relative inline-flex flex-col items-end">
       <button
+        ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="More actions"
         disabled={isPending}
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => {
+          resetCoords();
+          setOpen((prev) => !prev);
+        }}
         className="rounded-lg px-2 py-1.5 text-sm text-slate-400 transition-colors hover:bg-slate-800 hover:text-white disabled:opacity-50"
       >
         •••
       </button>
 
-      {open && (
-        <div
-          role="menu"
-          className="absolute top-full right-0 z-30 mt-1.5 w-36 rounded-xl border border-slate-700/80 bg-slate-900 p-1 shadow-xl"
-        >
-          <ActionButton
-            styles="flex w-full items-center rounded-lg px-3 py-1.5 text-left text-xs font-medium text-amber-300 transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-            isDisabled={isPending || isArchived}
-            action={() => runAction(toggleSubscriptionCancellationAction)}
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={menuRef}
+            role="menu"
+            style={{
+              position: "fixed",
+              width: MENU_WIDTH,
+              right: coords?.right ?? 8,
+              top: coords?.top,
+              bottom: coords?.bottom,
+              visibility: coords ? "visible" : "hidden",
+            }}
+            className="z-50 rounded-xl border border-slate-700/80 bg-slate-900 p-1 shadow-xl"
           >
-            {isCancelled ? "Uncancel" : "Cancel"}
-          </ActionButton>
-          <ActionButton
-            styles="flex w-full items-center rounded-lg px-3 py-1.5 text-left text-xs font-medium text-slate-200 transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-            isDisabled={isPending}
-            action={() => runAction(toggleSubscriptionArchivizationAction)}
-          >
-            {isArchived ? "Unarchive" : "Archive"}
-          </ActionButton>
-
-          <ActionButton
-            styles="flex w-full items-center rounded-lg px-3 py-1.5 text-left text-xs font-medium text-rose-400 transition-colors hover:bg-rose-500/10 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-            isDisabled={isPending}
-            action={() => runAction(deleteSubscriptionAction)}
-          >
-            {isPending ? "Deleting..." : "Delete"}
-          </ActionButton>
-        </div>
-      )}
+            <RowActionsMenuItems
+              status={status}
+              isPending={isPending}
+              onCancelToggle={() =>
+                runAction(toggleSubscriptionCancellationAction)
+              }
+              onArchiveToggle={() =>
+                runAction(toggleSubscriptionArchivizationAction)
+              }
+              onDelete={() => runAction(deleteSubscriptionAction, true)}
+            />
+          </div>,
+          document.body,
+        )}
 
       {error && <span className="mt-1 text-[11px] text-rose-400">{error}</span>}
     </div>

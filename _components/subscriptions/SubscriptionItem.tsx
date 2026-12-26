@@ -39,6 +39,7 @@ export default function SubscriptionItem({
   const isPaused = item.status === "paused";
   const isArchived = item.status === "archived";
   const isCancelled = item.status === "cancelled";
+  const isInactiveBilling = isArchived || isPaused || isCancelled;
   const status = item.status as SubscriptionStatus;
 
   const formatedAmount = (item.amount_minor / 100).toFixed(2);
@@ -46,61 +47,65 @@ export default function SubscriptionItem({
   const formatedDate = formatDate(item.next_billing_date);
 
   return (
-    <tr className="border-b border-slate-800/80 transition-colors hover:bg-slate-800/30 last:border-b-0">
-      <td className="px-5 py-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-800/70 text-slate-200">
+    <tr className="h-20 border-b border-slate-800/80 transition-colors hover:bg-slate-800/30 last:border-b-0">
+      <td className="h-full min-w-0 overflow-hidden px-4 align-middle sm:px-5">
+        <div className="flex h-full min-w-0 items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-800/70 text-xs text-slate-200">
             icon
           </div>
-          <span className="text-sm font-medium text-white whitespace-nowrap">
+          <span className="min-w-0 truncate text-sm font-medium text-white">
             {item.name}
           </span>
         </div>
       </td>
 
-      <td className="px-4 py-4 text-sm text-slate-300 whitespace-nowrap">
-        {item.category}
+      <td className="h-full min-w-0 overflow-hidden px-3 align-middle text-sm text-slate-300 sm:px-4">
+        <span className="block truncate">{item.category}</span>
       </td>
 
-      <td className="px-4 py-4 text-sm text-slate-300 whitespace-nowrap">
-        {item.billing_cycle.toString()}
+      <td className="h-full min-w-0 overflow-hidden px-3 align-middle text-sm text-slate-300 sm:px-4">
+        <span className="block truncate">{item.billing_cycle.toString()}</span>
       </td>
 
-      <td className="px-4 py-4">
-        <div className="text-sm text-slate-200 whitespace-nowrap">
-          {isArchived || isPaused || isCancelled ? "-" : nextPayment}
-        </div>
-        {item.next_billing_date && (
-          <div className="text-xs text-slate-400 whitespace-nowrap">
-            {isArchived || isPaused || isCancelled ? " " : formatedDate}
+      <td className="h-full min-w-0 overflow-hidden px-3 align-middle sm:px-4">
+        <div className="flex min-w-0 flex-col justify-center">
+          <div className="truncate text-sm leading-5 text-slate-200">
+            {isInactiveBilling ? "-" : nextPayment}
           </div>
-        )}
+          <div className="h-4 truncate text-xs leading-4 text-slate-400">
+            {isInactiveBilling ? "" : formatedDate}
+          </div>
+        </div>
       </td>
 
-      <td className="px-4 py-4">
-        <div className="text-sm font-semibold text-white whitespace-nowrap">
+      <td className="h-full min-w-0 overflow-hidden px-3 align-middle sm:px-4">
+        <div className="truncate text-sm font-semibold text-white">
           {formatedAmount} {item.currency}
         </div>
       </td>
 
-      <td className="px-4 py-4">
+      <td className="h-full min-w-0 overflow-hidden px-3 align-middle sm:px-4">
         <span
-          className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap ${statusStyle.className}`}
+          className={`inline-flex h-7 w-24 items-center justify-center rounded-full px-3 text-xs font-medium whitespace-nowrap ${statusStyle.className}`}
         >
           {statusStyle.label}
         </span>
       </td>
 
-      <td className="px-5 py-4 text-right">
-        <div className="flex items-center justify-end gap-2">
+      <td className="h-full px-4 align-middle text-right sm:px-5">
+        <div className="flex h-full items-center justify-end gap-2 whitespace-nowrap">
           <button
             type="button"
-            className="rounded-lg border border-slate-700/80 bg-slate-800/50 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700/70"
+            className="h-8 shrink-0 rounded-lg border border-slate-700/80 bg-slate-800/50 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700/70"
           >
             Edit
           </button>
-          <PauseButton isPaused={isPaused} status={status} id={item.id} />
-          <ActionsMenu status={status} id={item.id} />
+          <div className="shrink-0">
+            <PauseButton isPaused={isPaused} status={status} id={item.id} />
+          </div>
+          <div className="shrink-0">
+            <ActionsMenu status={status} id={item.id} />
+          </div>
         </div>
       </td>
     </tr>
